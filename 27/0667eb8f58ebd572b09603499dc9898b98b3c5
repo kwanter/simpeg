@@ -1,0 +1,18 @@
+resources/views/izin/pdf-keluar-kantor.blade.php
+  h_00672522f4dbdd 8,12,16-18,40-45
+resources/views/izin/pdf-tidak-masuk.blade.php
+  h_00672522f4dbdd 8,12,16-18,39-44
+tests/Feature/IzinPdfEndpointTest.php
+  h_00672522f4dbdd 83-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "270667eb8f58ebd572b09603499dc9898b98b3c5",
+  "prompts": {},
+  "humans": {
+    "h_00672522f4dbdd": {
+      "author": "ragrin <kwanterpepen@gmail.com>"
+    }
+  }
+}
