@@ -80,6 +80,36 @@ class IzinPdfEndpointTest extends SimpegTestCase
         $this->actingAs($owner)->get(route('izin.pdf', $izin->uuid))->assertOk();
     }
 
+    public function test_tidak_masuk_letter_prints_on_a_single_page(): void
+    {
+        $this->assertLetterPrintsOnASinglePage(IzinType::TIDAK_MASUK);
+    }
+
+    public function test_keluar_kantor_letter_prints_on_a_single_page(): void
+    {
+        $this->assertLetterPrintsOnASinglePage(IzinType::KELUAR_KANTOR);
+    }
+
+    private function assertLetterPrintsOnASinglePage(string $jenisIzin): void
+    {
+        $owner = $this->createUserWithRole('user', [], ['nama' => 'Rachel Michelle Haryanti S.Kom., M.M.']);
+        $pegawai = Pegawai::where('nip', $owner->nip)->firstOrFail();
+        $atasan = Pegawai::where('nip', $this->createUserWithRole('atasan-pimpinan', [], ['nama' => 'Dra. Kunthara Bakti Marbun M.TI.'])->nip)->firstOrFail();
+        $izin = Izin::factory()->create([
+            'pegawai_uuid' => $pegawai->uuid,
+            'atasan_pimpinan_uuid' => $atasan->uuid,
+            'jenis_izin' => $jenisIzin,
+            'status' => 'Disetujui',
+            'verifikasi_atasan' => 'Disetujui',
+            'no_surat_izin' => 'IZIN-2026-006',
+            'alasan' => 'Mengurus keperluan keluarga yang mendesak di luar kota sehingga tidak dapat hadir di satuan kerja',
+        ]);
+
+        $pdf = $this->actingAs($owner)->get(route('izin.pdf', $izin->uuid))->assertDownload()->getContent();
+
+        $this->assertSame(1, preg_match_all('#/Type\s*/Page(?!s)#', $pdf));
+    }
+
     public function test_pdf_download_is_forbidden_when_letter_number_is_missing(): void
     {
         $owner = $this->createUserWithRole('user');
