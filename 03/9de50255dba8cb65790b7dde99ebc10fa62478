@@ -1,0 +1,16 @@
+resources/views/cuti/show.blade.php
+  h_00672522f4dbdd 10-23
+tests/Feature/CutiNoSuratUpdateTest.php
+  h_00672522f4dbdd 53-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "039de50255dba8cb65790b7dde99ebc10fa62478",
+  "prompts": {},
+  "humans": {
+    "h_00672522f4dbdd": {
+      "author": "ragrin <kwanterpepen@gmail.com>"
+    }
+  }
+}
