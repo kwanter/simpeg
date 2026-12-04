@@ -1,0 +1,22 @@
+app/Http/Controllers/PkpController.php
+  h_00672522f4dbdd 440,461,527,621,884-887
+app/Models/Pkp.php
+  h_00672522f4dbdd 5,42-48
+app/Services/PkpAssessmentService.php
+  h_00672522f4dbdd 214
+resources/views/pkp/edit.blade.php
+  h_00672522f4dbdd 108-111,114,123
+tests/Feature/PkpAssessmentTest.php
+  h_00672522f4dbdd 214-253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55732b227e176fbad804c66f2dbd14129816bb9b",
+  "prompts": {},
+  "humans": {
+    "h_00672522f4dbdd": {
+      "author": "ragrin <kwanterpepen@gmail.com>"
+    }
+  }
+}
