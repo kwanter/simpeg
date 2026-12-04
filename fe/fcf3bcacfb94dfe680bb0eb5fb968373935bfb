@@ -1,0 +1,19 @@
+tests/Feature/CutiCreateFormTest.php
+  s_899cc057f5312a::t_ca2d97f5d3ea3d 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fefcf3bcacfb94dfe680bb0eb5fb968373935bfb",
+  "prompts": {},
+  "sessions": {
+    "s_899cc057f5312a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a23ad9-5d17-71c3-9902-0b0566cb68dd",
+        "model": "unknown"
+      },
+      "human_author": "ragrin <kwanterpepen@gmail.com>"
+    }
+  }
+}
