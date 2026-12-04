@@ -198,12 +198,14 @@
 
                         <!-- Add this after your existing form fields -->
 
+                        {{-- Options come from ApproverDirectoryService rows: the pegawai uuid aliased as
+                             pimpinan_uuid / atasan_pimpinan_uuid, plus nama. --}}
                         <div class="mb-3">
                             <label for="pimpinan_uuid" class="form-label">Pimpinan</label>
                             <select name="pimpinan_uuid" id="pimpinan_uuid" class="form-control @error('pimpinan_uuid') is-invalid @enderror" required>
                                 <option value="">Pilih Pimpinan</option>
                                 @foreach($pimpinanList as $pimpinan)
-                                    <option value="{{ $pimpinan->uuid }}">{{ $pimpinan->nama }} ({{ $pimpinan->nip }})</option>
+                                    <option value="{{ $pimpinan->pimpinan_uuid }}">{{ $pimpinan->nama }}</option>
                                 @endforeach
                             </select>
                             @error('pimpinan_uuid')
@@ -216,7 +218,7 @@
                             <select name="atasan_pimpinan_uuid" id="atasan_pimpinan_uuid" class="form-control @error('atasan_pimpinan_uuid') is-invalid @enderror" required>
                                 <option value="">Pilih Atasan Pimpinan</option>
                                 @foreach($atasanPimpinanList as $atasanPimpinan)
-                                    <option value="{{ $atasanPimpinan->uuid }}">{{ $atasanPimpinan->nama }} ({{ $atasanPimpinan->nip }})</option>
+                                    <option value="{{ $atasanPimpinan->atasan_pimpinan_uuid }}">{{ $atasanPimpinan->nama }}</option>
                                 @endforeach
                             </select>
                             @error('atasan_pimpinan_uuid')
