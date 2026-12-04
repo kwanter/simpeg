@@ -211,6 +211,46 @@ class PkpAssessmentTest extends SimpegTestCase
         $this->assertDatabaseHas('pkp', ['uuid' => $case['pkp_uuid'], 'version' => 3, 'official_revision_uuid' => null]);
     }
 
+    public function test_assessor_page_offers_approval_only_after_the_assessed_month_ends(): void
+    {
+        $case = $this->createSubmittedCase();
+        $url = '/pkp/'.$case['pkp_uuid'].'?revision_uuid='.$case['revision_uuid'];
+
+        $this->travelTo(Carbon::create(2030, 2, 20, 12, 0, 0, 'Asia/Makassar'));
+        $this->actingAs($case['assessor'])->get($url)
+            ->assertOk()
+            ->assertDontSee('Setujui PKP')
+            ->assertSee('Kembalikan untuk perbaikan');
+
+        $this->travelTo(Carbon::create(2030, 3, 1, 12, 0, 0, 'Asia/Makassar'));
+        $this->actingAs($case['assessor'])->get($url)
+            ->assertOk()
+            ->assertSee('Setujui PKP');
+    }
+
+    public function test_browser_decision_before_the_assessed_month_ends_redirects_back_with_an_error(): void
+    {
+        $case = $this->createSubmittedCase();
+        $this->travelTo(Carbon::create(2030, 2, 20, 12, 0, 0, 'Asia/Makassar'));
+
+        $this->actingAs($case['assessor'])
+            ->from('/pkp/'.$case['pkp_uuid'].'?revision_uuid='.$case['revision_uuid'])
+            ->post('/pkp/'.$case['pkp_uuid'].'/decision', [
+                'expected_version' => 3,
+                'revision_uuid' => $case['revision_uuid'],
+                'submission_uuid' => $case['submission_uuid'],
+                'decision' => 'approve',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->actingAs($case['assessor'])
+            ->get('/pkp/'.$case['pkp_uuid'].'?revision_uuid='.$case['revision_uuid'])
+            ->assertOk()
+            ->assertSee('The PKP submission could not be decided in its current state.');
+        $this->assertDatabaseCount('pkp_decisions', 0);
+    }
+
     public function test_repeated_decision_cannot_replace_the_first_assessor_decision(): void
     {
         $case = $this->createSubmittedCase();

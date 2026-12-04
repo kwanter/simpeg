@@ -105,8 +105,13 @@
             <p class="alert alert-success" role="status">{{ session('status') ?? 'Perubahan tersimpan.' }}</p>
         @endif
 
+        @if (session('error'))
+            <p class="alert alert-danger" role="alert">{{ session('error') }}</p>
+        @endif
+
         @if ($canDecide)
             <p class="alert alert-info">Penilaian ini telah dikirim oleh Pegawai dan menunggu keputusan Pejabat Penilai.</p>
+            @if ($canApprove)
             <form method="POST" action="{{ route('pkp.decision', $pkp->uuid) }}" class="mb-3">
                 @csrf
                 <input type="hidden" name="expected_version" value="{{ $pkp->version }}">
@@ -115,6 +120,7 @@
                 <input type="hidden" name="decision" value="approve">
                 <button type="submit" class="btn btn-success">Setujui PKP</button>
             </form>
+            @endif
             <form method="POST" action="{{ route('pkp.decision', $pkp->uuid) }}">
                 @csrf
                 <input type="hidden" name="expected_version" value="{{ $pkp->version }}">

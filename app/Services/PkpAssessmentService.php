@@ -211,10 +211,7 @@ class PkpAssessmentService
 
             $now = CarbonImmutable::instance($serverNow)->utc();
             if ($decision === 'approve') {
-                $approvalAllowedAt = CarbonImmutable::create($pkp->year, $pkp->month, 1, 0, 0, 0, 'Asia/Makassar')
-                    ->addMonthNoOverflow()
-                    ->startOfMonth();
-                if ($now->setTimezone('Asia/Makassar')->lessThan($approvalAllowedAt)) {
+                if ($now->setTimezone('Asia/Makassar')->lessThan($pkp->approvalAllowedAt())) {
                     abort(409, 'period_not_finished');
                 }
 

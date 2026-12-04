@@ -437,6 +437,7 @@ class PkpController extends Controller
         $readOnly = false;
         $saved = false;
         $canDecide = false;
+        $canApprove = false;
         $canPrint = false;
         $canSubmit = in_array($revision->state, ['draft', 'returned'], true)
             && $this->authorization->allows($actor, 'submit', $context)
@@ -457,7 +458,7 @@ class PkpController extends Controller
         $currentSubmission = null;
         $documentRows = ['source' => null, 'final' => null, 'pending_final' => null];
 
-        return view('pkp.edit', compact('pkp', 'revision', 'indicators', 'scoreData', 'readOnly', 'saved', 'canDecide', 'canPrint', 'canSubmit', 'canUpload', 'canUploadSource', 'canDocumentDecide', 'canRefreshIdentity', 'canRevise', 'canReassignContent', 'canReassignInspector', 'assessorReassignmentOptions', 'inspectorReassignmentOptions', 'identitySnapshot', 'currentSubmission', 'documentRows', 'notes', 'assessorUuid', 'assessorOptions'));
+        return view('pkp.edit', compact('pkp', 'revision', 'indicators', 'scoreData', 'readOnly', 'saved', 'canDecide', 'canApprove', 'canPrint', 'canSubmit', 'canUpload', 'canUploadSource', 'canDocumentDecide', 'canRefreshIdentity', 'canRevise', 'canReassignContent', 'canReassignInspector', 'assessorReassignmentOptions', 'inspectorReassignmentOptions', 'identitySnapshot', 'currentSubmission', 'documentRows', 'notes', 'assessorUuid', 'assessorOptions'));
     }
 
     public function show(Request $request, string $pkp_uuid): JsonResponse|View
@@ -523,6 +524,7 @@ class PkpController extends Controller
             $scoreData = $this->scoreData($this->calculateDraft($revision, $indicators));
         }
         $canDecide = ! $historicalView && $revision->state === 'submitted' && $currentSubmission?->state === 'submitted' && $this->authorization->allows($actor, 'contentDecision', $context);
+        $canApprove = $canDecide && now('Asia/Makassar')->gte($pkp->approvalAllowedAt());
         $canPrint = $this->authorization->allows($actor, 'print', $context);
         $canSubmit = ! $historicalView && in_array($revision->state, ['draft', 'returned'], true)
             && $this->authorization->allows($actor, 'submit', $context)
@@ -616,7 +618,7 @@ class PkpController extends Controller
             ]]);
         }
 
-        return view('pkp.edit', compact('pkp', 'revision', 'indicators', 'scoreData', 'readOnly', 'saved', 'canDecide', 'canPrint', 'canSubmit', 'canUpload', 'canUploadSource', 'canDocumentDecide', 'canRefreshIdentity', 'canRevise', 'canReassignContent', 'canReassignInspector', 'assessorReassignmentOptions', 'inspectorReassignmentOptions', 'identitySnapshot', 'currentSubmission', 'documentRows', 'notes', 'assessorUuid', 'assessorOptions', 'officialData', 'pendingData', 'history', 'historicalView'));
+        return view('pkp.edit', compact('pkp', 'revision', 'indicators', 'scoreData', 'readOnly', 'saved', 'canDecide', 'canApprove', 'canPrint', 'canSubmit', 'canUpload', 'canUploadSource', 'canDocumentDecide', 'canRefreshIdentity', 'canRevise', 'canReassignContent', 'canReassignInspector', 'assessorReassignmentOptions', 'inspectorReassignmentOptions', 'identitySnapshot', 'currentSubmission', 'documentRows', 'notes', 'assessorUuid', 'assessorOptions', 'officialData', 'pendingData', 'history', 'historicalView'));
     }
 
     public function pdf(Request $request, string $pkp_uuid, string $revision_uuid): Response|StreamedResponse
@@ -877,6 +879,10 @@ class PkpController extends Controller
         } catch (HttpExceptionInterface $exception) {
             if (! in_array($exception->getStatusCode(), [404, 409], true)) {
                 throw $exception;
+            }
+
+            if (! $request->expectsJson()) {
+                return back()->with('error', 'The PKP submission could not be decided in its current state.');
             }
 
             return response()->json(['error' => [
