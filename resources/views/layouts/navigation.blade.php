@@ -52,10 +52,6 @@
                             <i class="fas fa-clipboard-list mr-3"></i>
                             {{ __('Pengajuan Izin') }}
                         </x-nav-link>
-                        <div class="border-t border-gray-200 my-2"></div>
-                        <p class="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                            {{ __('Izin PERMA No. 7/2016') }}
-                        </p>
                         <x-nav-link :href="route('izin.index-keluar-kantor')" :active="request()->routeIs('izin.index-keluar-kantor')" class="pl-4">
                             <i class="fas fa-sign-out-alt mr-2"></i>
                             {{ __('Izin Keluar Kantor') }}
