@@ -1,0 +1,14 @@
+.env.example
+  h_00672522f4dbdd 78-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4f4ef2b0f37645e1fd7176e14d235b5cd615190d",
+  "prompts": {},
+  "humans": {
+    "h_00672522f4dbdd": {
+      "author": "ragrin <kwanterpepen@gmail.com>"
+    }
+  }
+}
