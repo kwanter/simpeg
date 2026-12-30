@@ -38,8 +38,25 @@ memory-bank/
 .atlas/
 .serena/
 .hermes/tmp/
+/.agents/skills/gortex-*/
+/.claude/settings.json
+/.claude/skills/generated/gortex-*/
+/.cursor/mcp.json
+/.cursor/rules/gortex-*.mdc
+/.gemini/settings.json
+/.gortex.yaml
+/.opencode/skills/gortex-*/
+/.pi/gortex.json
+/.pi/npm/
+/.pi/settings.json
+/.rules
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+/opencode.json
 
 # Playwright
+/storage/framework/testing-pkp.sqlite
 /test-results/
 /playwright-report/
 /blob-report/
