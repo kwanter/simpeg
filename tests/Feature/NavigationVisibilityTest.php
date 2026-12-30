@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\SimpegTestCase;
 
 class NavigationVisibilityTest extends SimpegTestCase
 {
-    use \Illuminate\Foundation\Testing\RefreshDatabase;
+    use RefreshDatabase;
 
     public function test_admin_sees_pegawai_cuti_izin_and_hari_libur_links(): void
     {

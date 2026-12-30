@@ -36,6 +36,7 @@ use App\Support\ExactValue;
 use App\Support\IndicatorInput;
 use App\Support\PkpContext;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -149,7 +150,7 @@ class PkpController extends Controller
             'month' => $month,
             'deadline_local' => $result->deadlineAt === null
                 ? null
-                : \Carbon\CarbonImmutable::instance($result->deadlineAt)->setTimezone('Asia/Makassar')->format('Y-m-d\\TH:i:s'),
+                : CarbonImmutable::instance($result->deadlineAt)->setTimezone('Asia/Makassar')->format('Y-m-d\\TH:i:s'),
             'deadline_at' => $result->deadlineAt?->format('Y-m-d H:i:s.u'),
             'version' => $result->version,
         ];
@@ -187,7 +188,7 @@ class PkpController extends Controller
 
         $deadlineLocal = $result->deadlineAt === null
             ? null
-            : \Carbon\CarbonImmutable::instance($result->deadlineAt)->setTimezone('Asia/Makassar')->format('Y-m-d\\TH:i:s');
+            : CarbonImmutable::instance($result->deadlineAt)->setTimezone('Asia/Makassar')->format('Y-m-d\\TH:i:s');
         if (! $request->expectsJson()) {
             return redirect()->route('pkp.deadline.show', [$year, $month], 303)->with('status', 'Batas waktu PKP berhasil disimpan.');
         }
@@ -626,7 +627,7 @@ class PkpController extends Controller
         return $this->pdf->render($request->user(), $pkp_uuid, $revision_uuid);
     }
 
-    public function downloadDocument(Request $request, string $pkp_uuid, string $document_uuid): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function downloadDocument(Request $request, string $pkp_uuid, string $document_uuid): StreamedResponse
     {
         return $this->documents->download($request->user(), $pkp_uuid, $document_uuid);
     }

@@ -1,12 +1,14 @@
 <?php
 
+use Venturecraft\Revisionable\Revision;
+
 return [
     /*
     |--------------------------------------------------------------------------
     | Revision Model
     |--------------------------------------------------------------------------
     */
-    'model' => Venturecraft\Revisionable\Revision::class,
+    'model' => Revision::class,
 
     'additional_fields' => [],
 

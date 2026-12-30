@@ -14,6 +14,7 @@ use App\Services\PkpDeadlineService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\SimpegTestCase;
@@ -229,7 +230,7 @@ class PkpDeadlineTest extends SimpegTestCase
         return $pkpUuid;
     }
 
-    private function submit(User $owner, string $pkpUuid): \Illuminate\Testing\TestResponse
+    private function submit(User $owner, string $pkpUuid): TestResponse
     {
         $revisionUuid = DB::table('pkp')->where('uuid', $pkpUuid)->value('pending_revision_uuid');
 

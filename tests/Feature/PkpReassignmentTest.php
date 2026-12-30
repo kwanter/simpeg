@@ -17,6 +17,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\SimpegTestCase;
 
@@ -152,7 +153,7 @@ class PkpReassignmentTest extends SimpegTestCase
                 'Assessor is not on the allowed list.'
             );
             $this->fail('An unlisted employee cannot receive assessment authority.');
-        } catch (\Illuminate\Validation\ValidationException $exception) {
+        } catch (ValidationException $exception) {
             $this->assertArrayHasKey('assessor_pegawai_uuid', $exception->errors());
         }
 

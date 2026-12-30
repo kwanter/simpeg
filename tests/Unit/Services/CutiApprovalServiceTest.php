@@ -10,6 +10,7 @@ use App\Services\CutiBalanceService;
 use App\Services\WorkdayService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Tests\SimpegTestCase;
 
 class CutiApprovalServiceTest extends SimpegTestCase
@@ -127,7 +128,7 @@ class CutiApprovalServiceTest extends SimpegTestCase
         try {
             $this->service->applyPimpinan($cuti, $pimpinans, 'Disetujui', 'again');
             $this->fail('Duplicate approval must fail.');
-        } catch (\Illuminate\Validation\ValidationException) {
+        } catch (ValidationException) {
             $balance = CutiBalance::where('pegawai_uuid', $pegawai->uuid)->where('year', $year)->firstOrFail();
             $this->assertSame($cuti->lama_cuti, $balance->used_days);
         }

@@ -5,6 +5,7 @@ namespace Tests\Unit\Services;
 use App\Services\CutiDocumentService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class CutiDocumentServiceTest extends TestCase
@@ -29,7 +30,7 @@ class CutiDocumentServiceTest extends TestCase
         $file->shouldReceive('getMimeType')->once()->andReturn('application/pdf');
         $file->shouldReceive('storeAs')->once()->andReturnFalse();
 
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
 
         $service->storeDocument($file);
     }

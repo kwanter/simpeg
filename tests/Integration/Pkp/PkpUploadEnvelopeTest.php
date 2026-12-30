@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use GuzzleHttp\Client;
 use GuzzleHttp\Cookie\CookieJar;
 use Illuminate\Support\Facades\DB;
+use Psr\Http\Message\ResponseInterface;
 use Tests\TestCase;
 
 class PkpUploadEnvelopeTest extends TestCase
@@ -92,7 +93,7 @@ class PkpUploadEnvelopeTest extends TestCase
         }
     }
 
-    private function uploadSource(Client $client, string $pkpUuid, string $revisionUuid, string $token, int $version, string $path): \Psr\Http\Message\ResponseInterface
+    private function uploadSource(Client $client, string $pkpUuid, string $revisionUuid, string $token, int $version, string $path): ResponseInterface
     {
         $file = fopen($path, 'rb');
         $this->assertIsResource($file);

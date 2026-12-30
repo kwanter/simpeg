@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Jabatan;
+use App\Models\Pegawai;
 use App\Models\Permission;
 use App\Models\RiwayatJabatan;
 use App\Models\RiwayatPangkat;
@@ -11,7 +12,9 @@ use App\Models\User;
 use App\Services\PkpAssessorSettingsService;
 use App\Services\PkpDocumentService;
 use Carbon\Carbon;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -47,8 +50,8 @@ class PkpDocumentUploadTest extends SimpegTestCase
         [$owner, $pkpUuid, $revisionUuid] = $this->createApprovedApplicationPkp();
         $bytes = $this->actingAs($owner)->get('/pkp/'.$pkpUuid.'/revisions/'.$revisionUuid.'/pdf')->assertOk()->getContent();
         $candidate = app(PkpDocumentService::class)->store($owner, $pkpUuid, $revisionUuid, 4, 'signed_final', UploadedFile::fake()->createWithContent('candidate.pdf', $bytes));
-        $assessorUuid = \Illuminate\Support\Facades\DB::table('pkp_revisions')->where('uuid', $revisionUuid)->value('inspector_pegawai_uuid');
-        $assessor = \App\Models\Pegawai::query()->findOrFail($assessorUuid)->user;
+        $assessorUuid = DB::table('pkp_revisions')->where('uuid', $revisionUuid)->value('inspector_pegawai_uuid');
+        $assessor = Pegawai::query()->findOrFail($assessorUuid)->user;
 
         $this->actingAs($assessor)->from('/pkp/'.$pkpUuid)->post('/pkp/'.$pkpUuid.'/documents/'.$candidate->documentUuid.'/decision', [
             'expected_version' => 5,
@@ -73,8 +76,8 @@ class PkpDocumentUploadTest extends SimpegTestCase
         $bytes = $this->actingAs($owner)->get('/pkp/'.$pkpUuid.'/revisions/'.$revisionUuid.'/pdf')->assertOk()->getContent();
         $service = app(PkpDocumentService::class);
         $accepted = $service->store($owner, $pkpUuid, $revisionUuid, 4, 'signed_final', UploadedFile::fake()->createWithContent('accepted.pdf', $bytes));
-        $assessorUuid = \Illuminate\Support\Facades\DB::table('pkp_revisions')->where('uuid', $revisionUuid)->value('inspector_pegawai_uuid');
-        $assessor = \App\Models\Pegawai::query()->findOrFail($assessorUuid)->user;
+        $assessorUuid = DB::table('pkp_revisions')->where('uuid', $revisionUuid)->value('inspector_pegawai_uuid');
+        $assessor = Pegawai::query()->findOrFail($assessorUuid)->user;
         $service->decide($assessor, $pkpUuid, $accepted->documentUuid, $revisionUuid, 5, 'accept', null, true);
         $binary = tempnam(sys_get_temp_dir(), 'pkp-limit-');
         $this->assertNotFalse($binary);
@@ -134,8 +137,8 @@ class PkpDocumentUploadTest extends SimpegTestCase
         Storage::fake('local');
         $this->travelTo(Carbon::create(2030, 3, 1, 12, 0, 0, 'Asia/Makassar'));
         [$owner, $otherPkpUuid, $approvedRevisionUuid] = $this->createApprovedApplicationPkp();
-        $assessorUuid = \Illuminate\Support\Facades\DB::table('pkp_revisions')->where('uuid', $approvedRevisionUuid)->value('assessor_pegawai_uuid');
-        $assessor = \App\Models\Pegawai::query()->findOrFail($assessorUuid)->user;
+        $assessorUuid = DB::table('pkp_revisions')->where('uuid', $approvedRevisionUuid)->value('assessor_pegawai_uuid');
+        $assessor = Pegawai::query()->findOrFail($assessorUuid)->user;
         $bytes = $this->actingAs($owner)->get('/pkp/'.$otherPkpUuid.'/revisions/'.$approvedRevisionUuid.'/pdf')->assertOk()->getContent();
         $created = $this->actingAs($owner)->postJson('/pkp', ['year' => 2030, 'month' => 1, 'source' => 'external'])->assertCreated();
         $pkpUuid = $created->json('data.pkp_uuid');
@@ -195,7 +198,7 @@ class PkpDocumentUploadTest extends SimpegTestCase
             false
         );
 
-        $document = \Illuminate\Support\Facades\DB::table('pkp_documents')->where('uuid', $result->documentUuid)->first();
+        $document = DB::table('pkp_documents')->where('uuid', $result->documentUuid)->first();
         $this->assertSame('application/pdf', $document->detected_mime);
         $this->assertSame(hash('sha256', $pdf), $document->sha256);
         // The generated application PDF includes its calculation appendix on page two.
@@ -218,7 +221,7 @@ class PkpDocumentUploadTest extends SimpegTestCase
         try {
             app(PkpDocumentService::class)->download($otherOwner, $pkpUuid, $result->documentUuid);
             $this->fail('A different employee cannot download this private PKP file.');
-        } catch (\Illuminate\Auth\Access\AuthorizationException) {
+        } catch (AuthorizationException) {
             $this->assertTrue(true);
         }
     }

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\UserTrackingTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Venturecraft\Revisionable\RevisionableTrait;
 
 class Cuti extends Model
@@ -32,7 +33,7 @@ class Cuti extends Model
     {
         parent::boot();
         static::creating(function ($model) {
-            $model->uuid = (string) \Illuminate\Support\Str::uuid();
+            $model->uuid = (string) Str::uuid();
         });
     }
 

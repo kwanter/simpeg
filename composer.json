@@ -21,7 +21,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",
-        "laravel/pint": "1.22.1",
+        "laravel/pint": "1.30.7",
         "laravel/sail": "^1.43",
         "mockery/mockery": "^1.4.4",
         "nunomaduro/collision": "^8.9",

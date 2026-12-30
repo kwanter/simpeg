@@ -18,6 +18,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use League\Flysystem\UnableToWriteFile;
 use Tests\SimpegTestCase;
 
 class PkpDocumentFailureTest extends SimpegTestCase
@@ -33,7 +34,7 @@ class PkpDocumentFailureTest extends SimpegTestCase
         $service->decide($assessor, $pkpUuid, $accepted->documentUuid, $revisionUuid, 5, 'accept', null, true);
         $disk = Storage::disk('local');
         $failingDisk = \Mockery::mock($disk);
-        $failingDisk->shouldReceive('putFileAs')->andThrow(\League\Flysystem\UnableToWriteFile::atLocation('PRIVATE_STORAGE_PATH'));
+        $failingDisk->shouldReceive('putFileAs')->andThrow(UnableToWriteFile::atLocation('PRIVATE_STORAGE_PATH'));
         Storage::shouldReceive('disk')->with('local')->andReturn($failingDisk);
 
         $this->actingAs($owner)->withHeader('Accept', 'application/json')->post('/pkp/'.$pkpUuid.'/revisions/'.$revisionUuid.'/documents', [

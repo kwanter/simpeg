@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services;
 
 use App\Models\Cuti;
+use App\Models\CutiBalance;
 use App\Models\Pegawai;
 use App\Services\CutiBalanceService;
 use App\Services\CutiEligibilityService;
@@ -66,7 +67,7 @@ class CutiEligibilityServiceTest extends SimpegTestCase
     {
         $pegawai = Pegawai::factory()->create();
         $year = now()->year;
-        \App\Models\CutiBalance::create([
+        CutiBalance::create([
             'uuid' => fake()->uuid(),
             'pegawai_uuid' => $pegawai->uuid,
             'year' => $year,
@@ -88,7 +89,7 @@ class CutiEligibilityServiceTest extends SimpegTestCase
     {
         $pegawai = Pegawai::factory()->create();
         $year = now()->year;
-        \App\Models\CutiBalance::create([
+        CutiBalance::create([
             'uuid' => fake()->uuid(),
             'pegawai_uuid' => $pegawai->uuid,
             'year' => $year,
@@ -111,7 +112,7 @@ class CutiEligibilityServiceTest extends SimpegTestCase
     {
         $pegawai = Pegawai::factory()->create();
         $year = now()->year;
-        \App\Models\CutiBalance::create([
+        CutiBalance::create([
             'uuid' => fake()->uuid(),
             'pegawai_uuid' => $pegawai->uuid,
             'year' => $year,
@@ -259,7 +260,7 @@ class CutiEligibilityServiceTest extends SimpegTestCase
     {
         $pegawai = Pegawai::factory()->create();
         $year = now()->year;
-        \App\Models\CutiBalance::create([
+        CutiBalance::create([
             'uuid' => fake()->uuid(),
             'pegawai_uuid' => $pegawai->uuid,
             'year' => $year,

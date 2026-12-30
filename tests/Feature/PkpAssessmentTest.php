@@ -11,9 +11,16 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\PkpAssessmentService;
 use App\Services\PkpAssessorSettingsService;
+use App\Services\PkpAssignmentService;
+use App\Services\PkpDocumentService;
+use App\Services\PkpSubmissionService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\SimpegTestCase;
 
@@ -35,7 +42,7 @@ class PkpAssessmentTest extends SimpegTestCase
         $admin = $this->adminWithoutPegawai();
         $admin->givePermissionTo(Permission::firstOrCreate(['name' => 'pkp.reassign', 'guard_name' => 'web'], ['uuid' => (string) Str::uuid()]));
         app(PkpAssessorSettingsService::class)->configure($admin, $second['owner']->pegawai->uuid, 1, $first['assessor']->pegawai->uuid, [$first['assessor']->pegawai->uuid, $second['assessor']->pegawai->uuid]);
-        app(\App\Services\PkpAssignmentService::class)->reassignContent($admin, $second['pkp_uuid'], $second['revision_uuid'], 3, $first['assessor']->pegawai->uuid, 'The current assessor is unavailable.');
+        app(PkpAssignmentService::class)->reassignContent($admin, $second['pkp_uuid'], $second['revision_uuid'], 3, $first['assessor']->pegawai->uuid, 'The current assessor is unavailable.');
         $expected = [$first['pkp_uuid'], $second['pkp_uuid']];
         rsort($expected, SORT_STRING);
 
@@ -51,7 +58,7 @@ class PkpAssessmentTest extends SimpegTestCase
         try {
             app(PkpAssessmentService::class)->queuePage($actor, $kind, $page);
             $this->fail('Invalid queue filters must not return a successful paginator.');
-        } catch (\Illuminate\Validation\ValidationException $exception) {
+        } catch (ValidationException $exception) {
             $this->assertArrayHasKey($field, $exception->errors());
         }
     }
@@ -65,11 +72,11 @@ class PkpAssessmentTest extends SimpegTestCase
     public function test_assigned_queues_paginate_twenty_five_rows_and_validate_page(string $kind): void
     {
         config(['pkp.qpdf_binary' => getenv('PKP_QPDF_BINARY')]);
-        \Illuminate\Support\Facades\Storage::fake('local');
+        Storage::fake('local');
         $case = $this->createSubmittedCase();
         $this->travelTo(Carbon::create(2035, 3, 1, 12, 0, 0, 'Asia/Makassar'));
         $cases = [$case];
-        $service = app(\App\Services\PkpSubmissionService::class);
+        $service = app(PkpSubmissionService::class);
         $period = Carbon::create(2034, 12, 1);
         for ($index = 0; $index < 26; $index++) {
             $created = $service->create($case['owner'], $period->year, $period->month, 'application');
@@ -81,16 +88,16 @@ class PkpAssessmentTest extends SimpegTestCase
             $period->subMonthNoOverflow();
         }
         if ($kind === 'document') {
-            $bytes = \Barryvdh\DomPDF\Facade\Pdf::loadHTML('<p>Queue PDF evidence</p>')->output();
+            $bytes = Pdf::loadHTML('<p>Queue PDF evidence</p>')->output();
             foreach ($cases as $item) {
                 app(PkpAssessmentService::class)->decide($item['assessor'], $item['pkp_uuid'], $item['revision_uuid'], $item['submission_uuid'], 3, 'approve', null, now('UTC')->toDateTimeImmutable());
-                app(\App\Services\PkpDocumentService::class)->store($item['owner'], $item['pkp_uuid'], $item['revision_uuid'], 4, 'signed_final', \Illuminate\Http\UploadedFile::fake()->createWithContent('queued.pdf', $bytes));
+                app(PkpDocumentService::class)->store($item['owner'], $item['pkp_uuid'], $item['revision_uuid'], 4, 'signed_final', UploadedFile::fake()->createWithContent('queued.pdf', $bytes));
             }
         }
         $foreign = $this->createSubmittedCase();
         if ($kind === 'document') {
             app(PkpAssessmentService::class)->decide($foreign['assessor'], $foreign['pkp_uuid'], $foreign['revision_uuid'], $foreign['submission_uuid'], 3, 'approve', null, now('UTC')->toDateTimeImmutable());
-            app(\App\Services\PkpDocumentService::class)->store($foreign['owner'], $foreign['pkp_uuid'], $foreign['revision_uuid'], 4, 'signed_final', \Illuminate\Http\UploadedFile::fake()->createWithContent('foreign.pdf', $bytes));
+            app(PkpDocumentService::class)->store($foreign['owner'], $foreign['pkp_uuid'], $foreign['revision_uuid'], 4, 'signed_final', UploadedFile::fake()->createWithContent('foreign.pdf', $bytes));
         }
         $first = $this->actingAs($case['assessor'])->getJson('/pkp/assessments?kind='.$kind)->assertOk()
             ->assertJsonCount(25, 'data')->assertJsonPath('meta.total', 27)->assertJsonPath('meta.per_page', 25)->assertJsonPath('meta.current_page', 1)

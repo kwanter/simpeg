@@ -190,7 +190,7 @@ class PkpWorkflowRaceTest extends TestCase
     public function test_duplicate_correction_creation_has_one_pending_revision(): void
     {
         $case = $this->createSubmittedCase();
-        app(\App\Services\PkpAssessmentService::class)->decide(
+        app(PkpAssessmentService::class)->decide(
             $case['assessor'],
             $case['pkp_uuid'],
             $case['revision_uuid'],
@@ -350,8 +350,8 @@ class PkpWorkflowRaceTest extends TestCase
         ]);
 
         $this->assertSame([200, 200], array_column($results, 'status'));
-        $pkp = \Illuminate\Support\Facades\DB::table('pkp')->where('uuid', $case['pkp_uuid'])->first();
-        $deadline = \Illuminate\Support\Facades\DB::table('pkp_deadlines')
+        $pkp = DB::table('pkp')->where('uuid', $case['pkp_uuid'])->first();
+        $deadline = DB::table('pkp_deadlines')
             ->where('year', $case['year'])
             ->where('month', $case['month'])
             ->first();

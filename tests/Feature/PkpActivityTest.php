@@ -3,7 +3,11 @@
 namespace Tests\Feature;
 
 use App\Services\PkpSubmissionService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\SimpegTestCase;
 
@@ -167,7 +171,7 @@ class PkpActivityTest extends SimpegTestCase
         try {
             app(PkpSubmissionService::class)->save($owner, $created->recordUuid, $created->pendingRevisionUuid, 1, $draft);
             $this->fail('Invalid draft metadata must be rejected at the public service boundary.');
-        } catch (\Illuminate\Validation\ValidationException $exception) {
+        } catch (ValidationException $exception) {
             $this->assertArrayHasKey($field, $exception->errors());
         }
         $this->assertDatabaseHas('pkp', ['uuid' => $created->recordUuid, 'version' => 1]);
@@ -220,7 +224,7 @@ class PkpActivityTest extends SimpegTestCase
 
     public function test_decimal_normalization_outside_pkp_is_unchanged(): void
     {
-        \Illuminate\Support\Facades\Route::put('/normalization-probe', fn (\Illuminate\Http\Request $request) => response()->json($request->all()));
+        Route::put('/normalization-probe', fn (Request $request) => response()->json($request->all()));
 
         $this->putJson('/normalization-probe', ['indicators' => [['activities' => [['target_quantity' => ' 1.0000 ']]]]])
             ->assertOk()->assertJsonPath('indicators.0.activities.0.target_quantity', '1.0000');
@@ -317,12 +321,12 @@ class PkpActivityTest extends SimpegTestCase
         );
 
         $this->assertSame(2, $result->version);
-        $indicators = \Illuminate\Support\Facades\DB::table('pkp_indicators')
+        $indicators = DB::table('pkp_indicators')
             ->where('revision_uuid', $created->pendingRevisionUuid)
             ->orderBy('position')
             ->get();
         $this->assertSame(['Kualitas pelayanan', 'Ketepatan waktu'], $indicators->pluck('title')->all());
-        $activities = \Illuminate\Support\Facades\DB::table('pkp_activities')
+        $activities = DB::table('pkp_activities')
             ->join('pkp_indicators', 'pkp_indicators.uuid', '=', 'pkp_activities.indicator_uuid')
             ->whereIn('pkp_activities.indicator_uuid', $indicators->pluck('uuid'))
             ->orderBy('pkp_indicators.position')
@@ -369,11 +373,11 @@ class PkpActivityTest extends SimpegTestCase
         ])->assertUnprocessable();
 
         $this->assertDatabaseHas('pkp', ['uuid' => $pkpUuid, 'version' => 2]);
-        $this->assertSame(1, \Illuminate\Support\Facades\DB::table('pkp_activities')
+        $this->assertSame(1, DB::table('pkp_activities')
             ->join('pkp_indicators', 'pkp_indicators.uuid', '=', 'pkp_activities.indicator_uuid')
             ->where('pkp_indicators.revision_uuid', $revisionUuid)
             ->count());
-        $this->assertSame('0.25', (string) \Illuminate\Support\Facades\DB::table('pkp_activities')
+        $this->assertSame('0.25', (string) DB::table('pkp_activities')
             ->join('pkp_indicators', 'pkp_indicators.uuid', '=', 'pkp_activities.indicator_uuid')
             ->where('pkp_indicators.revision_uuid', $revisionUuid)
             ->value('target_credit'));

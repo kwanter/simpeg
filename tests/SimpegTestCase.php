@@ -7,6 +7,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Spatie\Permission\PermissionRegistrar;
 
 abstract class SimpegTestCase extends TestCase
@@ -27,7 +28,7 @@ abstract class SimpegTestCase extends TestCase
 
         $roleModel = Role::firstOrCreate(
             ['name' => $role, 'guard_name' => 'web'],
-            ['uuid' => (string) \Illuminate\Support\Str::uuid()]
+            ['uuid' => (string) Str::uuid()]
         );
 
         $user = User::factory()->create(array_merge([
@@ -78,7 +79,7 @@ abstract class SimpegTestCase extends TestCase
         ] as $permissionName) {
             Permission::firstOrCreate(
                 ['name' => $permissionName, 'guard_name' => 'web'],
-                ['uuid' => (string) \Illuminate\Support\Str::uuid()]
+                ['uuid' => (string) Str::uuid()]
             );
         }
     }

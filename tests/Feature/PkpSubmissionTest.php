@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Jabatan;
 use App\Models\Pegawai;
+use App\Models\Permission;
 use App\Models\RiwayatJabatan;
 use App\Models\RiwayatPangkat;
+use App\Models\Role;
 use App\Models\User;
 use App\Services\PkpAssessorSettingsService;
 use Carbon\Carbon;
@@ -132,11 +134,11 @@ class PkpSubmissionTest extends SimpegTestCase
     private function adminWithoutPegawai(): User
     {
         $admin = User::factory()->create();
-        $admin->assignRole(\App\Models\Role::firstOrCreate(
+        $admin->assignRole(Role::firstOrCreate(
             ['name' => 'admin', 'guard_name' => 'web'],
             ['uuid' => (string) Str::uuid()]
         ));
-        $admin->givePermissionTo(\App\Models\Permission::firstOrCreate(
+        $admin->givePermissionTo(Permission::firstOrCreate(
             ['name' => 'pkp.manage-assessors', 'guard_name' => 'web'],
             ['uuid' => (string) Str::uuid()]
         ));

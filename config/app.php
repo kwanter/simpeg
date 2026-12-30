@@ -1,7 +1,13 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\AuthServiceProvider;
+use App\Providers\EventServiceProvider;
+use App\Providers\RouteServiceProvider;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\PermissionServiceProvider;
+use Venturecraft\Revisionable\RevisionableServiceProvider;
 
 return [
 
@@ -169,14 +175,14 @@ return [
         /*
          * Application Service Providers...
          */
-        App\Providers\AppServiceProvider::class,
-        App\Providers\AuthServiceProvider::class,
+        AppServiceProvider::class,
+        AuthServiceProvider::class,
         // App\Providers\BroadcastServiceProvider::class,
-        App\Providers\EventServiceProvider::class,
-        App\Providers\RouteServiceProvider::class,
-        Spatie\Permission\PermissionServiceProvider::class,
+        EventServiceProvider::class,
+        RouteServiceProvider::class,
+        PermissionServiceProvider::class,
         Barryvdh\DomPDF\ServiceProvider::class,
-        Venturecraft\Revisionable\RevisionableServiceProvider::class,
+        RevisionableServiceProvider::class,
     ])->toArray(),
 
     /*

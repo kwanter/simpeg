@@ -7,7 +7,7 @@ use App\Models\Pegawai;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Cuti>
+ * @extends Factory<Cuti>
  */
 class CutiFactory extends Factory
 {

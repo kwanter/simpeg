@@ -9,6 +9,7 @@ use App\Models\RiwayatPangkat;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\PkpAssessorSettingsService;
+use App\Services\PkpDeadlineService;
 use App\Services\PkpSubmissionService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
@@ -71,7 +72,7 @@ class PkpHistoryTest extends SimpegTestCase
         app(PkpAssessorSettingsService::class)->configure($admin, $owner->pegawai->uuid, 1, $newAssessor->pegawai->uuid, [$assessor->pegawai->uuid, $newAssessor->pegawai->uuid]);
         $this->actingAs($owner)->putJson('/pkp/'.$pkp.'/revisions/'.$revision, ['expected_version' => 6, 'assessor_pegawai_uuid' => $newAssessor->pegawai->uuid])->assertOk();
         $newAttempt = $this->actingAs($owner)->postJson('/pkp/'.$pkp.'/submit', ['expected_version' => 7, 'revision_uuid' => $revision])->assertOk()->json('data.submission_uuid');
-        app(\App\Services\PkpDeadlineService::class)->configure($admin, 2030, 2, 0, '2030-02-01T00:00:00');
+        app(PkpDeadlineService::class)->configure($admin, 2030, 2, 0, '2030-02-01T00:00:00');
         $this->actingAs($assessor)->getJson('/pkp/'.$pkp)->assertOk()->assertJsonPath('data.submission_uuid', $firstAttempt)
             ->assertJsonCount(1, 'data.history.attempts')->assertDontSee('PRIVATE LIVE NOTES')->assertDontSee($newAttempt);
         $this->actingAs($newAssessor)->getJson($historyUrl)->assertForbidden();

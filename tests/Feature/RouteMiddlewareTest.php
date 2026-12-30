@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Symfony\Component\Process\Process;
 use Tests\SimpegTestCase;
 
 class RouteMiddlewareTest extends SimpegTestCase
@@ -134,7 +135,7 @@ class RouteMiddlewareTest extends SimpegTestCase
 
     public function test_no_generated_route_names(): void
     {
-        $process = \Symfony\Component\Process\Process::fromShellCommandline('cd '.base_path().' && php artisan route:list --json');
+        $process = Process::fromShellCommandline('cd '.base_path().' && php artisan route:list --json');
         $process->run();
         $this->assertTrue($process->isSuccessful(), 'route:list --json must run successfully');
         $routes = json_decode($process->getOutput(), true);

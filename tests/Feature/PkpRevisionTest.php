@@ -14,6 +14,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -335,7 +336,7 @@ class PkpRevisionTest extends SimpegTestCase
             $superAdmin->givePermissionTo($permission);
         }
         $payload = ['expected_version' => 3, 'revision_uuid' => $revision, 'submission_uuid' => $submission, 'decision' => 'approve'];
-        $this->assertTrue(\Illuminate\Support\Facades\Gate::forUser($superAdmin)->allows('pkp.contentDecision'));
+        $this->assertTrue(Gate::forUser($superAdmin)->allows('pkp.contentDecision'));
         foreach ([$owner, $admin, $superAdmin] as $actor) {
             $this->actingAs($actor)->postJson('/pkp/'.$pkp.'/decision', $payload)->assertForbidden();
         }
@@ -349,7 +350,7 @@ class PkpRevisionTest extends SimpegTestCase
             'file' => UploadedFile::fake()->createWithContent('authorization.pdf', Pdf::loadHTML('<h1>Authorization fixture</h1>')->output()),
         ])->assertCreated();
         $document = $uploaded->json('data.document_uuid');
-        $this->assertTrue(\Illuminate\Support\Facades\Gate::forUser($superAdmin)->allows('pkp.documentDecision'));
+        $this->assertTrue(Gate::forUser($superAdmin)->allows('pkp.documentDecision'));
         foreach ([$owner, $admin, $superAdmin] as $actor) {
             $this->actingAs($actor)->postJson('/pkp/'.$pkp.'/documents/'.$document.'/decision', ['expected_version' => 5, 'revision_uuid' => $revision, 'decision' => 'accept', 'matches_approved_content' => true])->assertForbidden();
         }

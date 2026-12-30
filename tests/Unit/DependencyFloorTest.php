@@ -17,23 +17,35 @@ final class DependencyFloorTest extends TestCase
      * Advisory patch floors for the locked PHP packages.
      */
     private const COMPOSER_FLOORS = [
-        'laravel/framework' => '12.69.0',
-        'symfony/http-foundation' => '6.4.50',
-        'symfony/http-kernel' => '6.4.50',
-        'symfony/routing' => '6.4.50',
-        'symfony/mime' => '6.4.49',
+        'egulias/email-validator' => '4.0.7',
+        'guzzlehttp/guzzle' => '7.19.1',
+        'guzzlehttp/psr7' => '2.13.4',
+        'laravel/framework' => '12.77.0',
+        'laravel/pint' => '1.30.7',
+        'league/commonmark' => '2.12.0',
         'league/flysystem' => '3.35.3',
+        'masterminds/html5' => '2.13.1',
+        'nesbot/carbon' => '3.17.0',
+        'nette/utils' => '4.1.7',
+        'symfony/error-handler' => '7.4.27',
+        'symfony/http-foundation' => '7.4.27',
+        'symfony/http-kernel' => '7.4.27',
+        'symfony/mailer' => '7.4.27',
+        'symfony/mime' => '7.4.27',
+        'symfony/psr-http-message-bridge' => '7.4.27',
+        'symfony/routing' => '7.4.27',
         'symfony/yaml' => '7.4.23',
+        'vlucas/phpdotenv' => '5.8.1',
     ];
 
     /**
      * Advisory patch floors for the locked npm packages.
      */
     private const NPM_FLOORS = [
-        'axios' => '1.20.0',
-        'vite' => '8.1.6',
+        'axios' => '1.22.0',
+        'vite' => '8.3.7',
         'sucrase' => '3.35.1',
-        'postcss-selector-parser' => '6.1.5',
+        'postcss-selector-parser' => '6.1.6',
         'source-map-js' => '1.2.2',
         'follow-redirects' => '1.16.2',
     ];
@@ -63,6 +75,19 @@ final class DependencyFloorTest extends TestCase
                 "Package {$package} is locked at {$version}, below the patched floor {$floor}."
             );
         }
+    }
+
+    public function test_pint_avoids_the_second_vulnerable_range(): void
+    {
+        $lock = $this->composerLock();
+
+        $this->assertArrayHasKey('laravel/pint', $lock, 'Package laravel/pint is missing from composer.lock.');
+        $version = ltrim($lock['laravel/pint'], 'v');
+
+        $this->assertFalse(
+            version_compare($version, '1.31.0', '>=') && version_compare($version, '1.32.2', '<'),
+            "Pint {$version} is affected by GHSA-x3fj-vxgr-g763."
+        );
     }
 
     public function test_javascript_dependencies_meet_advisory_patch_floors(): void

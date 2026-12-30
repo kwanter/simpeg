@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission as SpatiePermission;
 use Venturecraft\Revisionable\RevisionableTrait;
 
@@ -24,7 +25,7 @@ class Permission extends SpatiePermission
 
         static::creating(function ($model) {
             if (! $model->uuid) {
-                $model->uuid = (string) \Illuminate\Support\Str::uuid();
+                $model->uuid = (string) Str::uuid();
             }
         });
     }
